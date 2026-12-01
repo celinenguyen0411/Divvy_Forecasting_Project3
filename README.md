@@ -4,7 +4,7 @@ Contributors: Mai Hong Nguyen & Jeremy David Mueller
 ### Purpose
 This project forecasts the number of completed Divvy rides that will start each day in Chicago over the next seven days. The forecast helps a Divvy operations manager decide how many bikes to stage for the next morning and which days may require extra capacity. The target is citywide rides per day. Station-level staging would require additional local demand and inventory data.
 Objectives
-1. Build a daily ridership dataset from all twelve months of 2025 Divvy trip records and align it with Chicago weather by local date.
+1. Build a daily ridership dataset from November 2022 to October 2026 Divvy trip records and align it with Chicago weather by local date.
 2. Explore how ridership varies by season, day of the week, temperature, and precipitation.
 3. Use unsupervised learning to identify groups of days or stations with distinct patterns and explain what those groups mean for operations.
 4. Train a supervised forecasting model and evaluate it against a simple baseline on a chronological holdout.
@@ -12,8 +12,8 @@ Objectives
 6. Present the historical analysis, model evaluation, and outlook in an interactive dashboard and summarize the operating implications in a short executive memo.
    
 ### Data sources
-Divvy trip data	January 1–December 31, 2025
-Open-Meteo Historical Weather API
+Divvy trip data	November 1, 2022–October 31, 2026\
+Open-Meteo Historical Weather API\
 Chicago seven-day weather forecast	
 
 ### Data preparation
