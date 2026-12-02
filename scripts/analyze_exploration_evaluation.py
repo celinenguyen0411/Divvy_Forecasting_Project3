@@ -248,7 +248,7 @@ Spearman rank correlations with daily rides were {temp_corr:+.2f} for temperatur
 
 The October 1–December 31, 2025 holdout covers 92 days. The Ridge model is fit once using eligible January–September dates. At the start of each seven-day block, both forecasts use actual rides from the previous week, which are already available. The final block contains only December 31.
 
-The baseline repeats the count from seven days earlier. The Ridge model in [forecasting.ipynb](../forecasting.ipynb) uses that same count along with weekday indicators and annual sine and cosine terms. The model standardizes the predictors using the training period and uses a Ridge penalty of 10. Both forecasts use calendar dates and past ride counts only.
+The baseline repeats the count from seven days earlier. The 2025 Ridge model in [chronological_evaluation.ipynb](../scripts/chronological_evaluation.ipynb) uses that same count along with weekday indicators and annual sine and cosine terms. The model standardizes the predictors using the training period and uses a Ridge penalty of 10. Both forecasts use calendar dates and past ride counts only.
 
 | Model | MAE (rides) | RMSE (rides) | Bias (predicted − actual) | WAPE |
 |---|---:|---:|---:|---:|

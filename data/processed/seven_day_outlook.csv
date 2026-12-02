@@ -1,0 +1,8 @@
+outlook_issue_date_chicago,date,high_f,low_f,conditions,predicted_rides
+2026-12-01,2026-12-02,51,46,Partly sunny,12045
+2026-12-01,2026-12-03,54,47,Cloudy,12352
+2026-12-01,2026-12-04,56,46,Cloudy with rain tapering off,12754
+2026-12-01,2026-12-05,52,45,A thick cloud cover,11585
+2026-12-01,2026-12-06,50,38,Rain most of the time,8211
+2026-12-01,2026-12-07,46,34,Mostly cloudy with a steady breeze,9358
+2026-12-01,2026-12-08,45,35,Mostly sunny,9364

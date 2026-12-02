@@ -80,7 +80,7 @@ def prepare_trips():
 
 
 def prepare_weather():
-    path = ROOT / 'data/2025-chicago-weather.csv'
+    path = ROOT / 'data/202211-202610_chicago_weather.csv'
     metadata = pd.read_csv(path, nrows=1).iloc[0].to_dict()
     weather = pd.read_csv(path, skiprows=3)
     required = ['time', 'temperature_2m (°C)', 'rain (mm)', 'snowfall (cm)']
