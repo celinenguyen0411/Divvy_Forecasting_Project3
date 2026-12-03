@@ -1,20 +1,88 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Divvy demand | Operations</title><style>body{font:16px system-ui;color:#193746;background:#f6f7f4;max-width:1000px;margin:32px auto;padding:0 18px}section{background:white;padding:18px;margin:16px 0;border:1px solid #cddad9}svg{width:100%;height:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px;border-bottom:1px solid #ddd}label{margin-right:12px}select{padding:5px}text{font:12px system-ui;fill:#38505a}p{line-height:1.5}</style><h1>Chicago Divvy operations outlook</h1>OUTLOOK<section><h3>Historical ridership and weather groups</h3><p>Across the full history, cold and snowy days averaged about 4,770 rides. Moderate and dry days averaged 16,768, and warm and wet days averaged 16,523. Use the filters to see how much individual days varied within each group.</p><label>Year <select id="year"><option>All</option></select></label><label>Weather group <select id="group"><option>All</option></select></label><p id="counts"></p><div id="trend"></div><h3>Daily temperature and rides</h3><div id="scatter"></div></section><section><h3>How the forecasts did in 2025</h3><p>October–December, 92 days. Black shows actual rides, orange repeats the previous week, and teal shows Ridge. Both models made their predictions in weekly blocks using information available at the start of each block.</p><div id="holdout"></div>METRICS</section><section><h3>October 2026 retrospective</h3><p>Black shows actual rides, orange the prior-week baseline and teal the weather model. The October weather file has no issue timestamps, so this comparison cannot establish real-time accuracy.</p><div id="forecast"></div></section><script>const days=DAYS,oct=OCT,hold=HOLD;
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Divvy demand | Operations</title>
+<style>
+  body{font:16px system-ui;color:#193746;background:#f6f7f4;max-width:1000px;margin:32px auto;padding:0 18px}
+  section{background:white;padding:18px;margin:16px 0;border:1px solid #cddad9}
+  svg{width:100%;height:auto}
+  table{border-collapse:collapse;width:100%}
+  td,th{text-align:left;padding:6px;border-bottom:1px solid #ddd}
+  label{margin-right:16px;cursor:pointer;user-select:none}
+  select{padding:5px}
+  text{font:12px system-ui;fill:#38505a}
+  p{line-height:1.5}
+  .swatch{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 5px 2px 3px}
+</style>
+
+<h1>Chicago Divvy operations outlook</h1>
+
+OUTLOOK
+
+<section>
+  <h3>Historical ridership and weather groups</h3>
+  <p>Across the full history, cold and snowy days averaged about 4,770 rides. Moderate and dry days averaged 16,768, and warm and wet days averaged 16,523. Use the filters to see how much individual days varied within each group.</p>
+  <label>Year <select id="year"><option>All</option></select></label>
+  <label>Weather group <select id="group"><option>All</option></select></label>
+  <p id="counts"></p>
+  <div id="trend"></div>
+  <h3>Daily temperature and rides</h3>
+  <div id="scatter"></div>
+</section>
+
+<section>
+  <h3>Holdout validation (Nov 2025 – Oct 2026)</h3>
+  <p>365 days across all four Chicago seasons (trained on Nov 2022 – Oct 2025). Toggle layers below to compare actual demand against the previous-week baseline and HistGradientBoosting (HGB) model:</p>
+  <p>
+    <label><input type="checkbox" id="chk-actual" checked><span class="swatch" style="background:#212121"></span>Actual rides</label>
+    <label><input type="checkbox" id="chk-base" checked><span class="swatch" style="background:#c07225"></span>Previous-week baseline</label>
+    <label><input type="checkbox" id="chk-hgb" checked><span class="swatch" style="background:#107a78"></span>HGB model</label>
+  </p>
+  <div id="holdout"></div>
+  METRICS
+</section>
+
+<script>
+const days=DAYS,hold=HOLD;
 const byId=id=>document.getElementById(id);
 for(const y of [...new Set(days.map(d=>d[0].slice(0,4)))])year.add(new Option(y,y));
 for(const g of [...new Set(days.map(d=>d[3]))])group.add(new Option(g,g));
+
 function chart(id,series,dots=false){
-const points=series.flatMap(s=>s[0]);if(!points.length){byId(id).textContent='No days in selection';return}
-const xs=points.map(p=>p[0]),lo=Math.min(...xs),hi=Math.max(...xs),max=Math.ceil(Math.max(...points.map(p=>p[1]))/5000)*5000;
-const X=v=>65+(v-lo)*785/(hi-lo||1),Y=v=>206-180*v/max;
-let svg='<svg role="img" aria-label="'+id+' chart" viewBox="0 0 900 242">';
-for(let i=0;i<=4;i++){let v=max*i/4;svg+='<path stroke="#ddd" d="M65 '+Y(v)+'H850"/><text x="58" text-anchor="end" y="'+(Y(v)+4)+'">'+Math.round(v)+'</text>'}
-for(const [pts,color] of series){if(dots)for(const [x,y] of pts)svg+='<circle opacity=".45" fill="'+color+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="2.6"><title>'+x+' °C · '+y+' rides</title></circle>';else svg+='<polyline fill="none" stroke="'+color+'" stroke-width="1.7" points="'+pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>'}
-let label=x=>dots?x+' °C':new Date(x).toISOString().slice(0,10);
-byId(id).innerHTML=svg+'<text x="65" y="229">'+label(lo)+'</text><text x="850" text-anchor="end" y="229">'+label(hi)+'</text><text x="10" y="15">Rides/day</text></svg>'}
+  const points=series.flatMap(s=>s[0]);
+  if(!points.length){byId(id).textContent='No days or layers selected';return}
+  const xs=points.map(p=>p[0]),lo=Math.min(...xs),hi=Math.max(...xs),max=Math.ceil(Math.max(...points.map(p=>p[1]))/5000)*5000;
+  const X=v=>65+(v-lo)*785/(hi-lo||1),Y=v=>206-180*v/max;
+  let svg='<svg role="img" aria-label="'+id+' chart" viewBox="0 0 900 242">';
+  for(let i=0;i<=4;i++){let v=max*i/4;svg+='<path stroke="#ddd" d="M65 '+Y(v)+'H850"/><text x="58" text-anchor="end" y="'+(Y(v)+4)+'">'+Math.round(v)+'</text>'}
+  for(const [pts,color] of series){
+    if(dots)for(const [x,y] of pts)svg+='<circle opacity=".45" fill="'+color+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="2.6"><title>'+x+' °C · '+y+' rides</title></circle>';
+    else svg+='<polyline fill="none" stroke="'+color+'" stroke-width="1.7" points="'+pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>'
+  }
+  let label=x=>dots?x+' °C':new Date(x).toISOString().slice(0,10);
+  byId(id).innerHTML=svg+'<text x="65" y="229">'+label(lo)+'</text><text x="850" text-anchor="end" y="229">'+label(hi)+'</text><text x="10" y="15">Rides/day</text></svg>'
+}
+
 year.value="2025";
-function update(){const ds=days.filter(d=>(year.value==='All'||d[0].startsWith(year.value))&&(group.value==='All'||d[3]===group.value));
-counts.textContent=ds.length?ds.length+' days · '+Math.round(ds.reduce((a,d)=>a+d[1],0)/ds.length).toLocaleString()+' mean rides/day':'No days in selection';
-chart('trend',[[ds.map(d=>[Date.parse(d[0]),d[1]]),'#107a78']]);chart('scatter',[[ds.map(d=>[d[2],d[1]]),'#107a78']],true)}
+function update(){
+  const ds=days.filter(d=>(year.value==='All'||d[0].startsWith(year.value))&&(group.value==='All'||d[3]===group.value));
+  counts.textContent=ds.length?ds.length+' days · '+Math.round(ds.reduce((a,d)=>a+d[1],0)/ds.length).toLocaleString()+' mean rides/day':'No days in selection';
+  chart('trend',[[ds.map(d=>[Date.parse(d[0]),d[1]]),'#107a78']]);
+  chart('scatter',[[ds.map(d=>[d[2],d[1]]),'#107a78']],true)
+}
 year.onchange=group.onchange=update;update();
-for(const [id,rows] of [['forecast',oct],['holdout',hold]])chart(id,['#212121','#c07225','#107a78'].map((c,i)=>[rows.map(d=>[Date.parse(d[0]),d[i+1]]),c]));
-</script></html>
+
+function updateHoldout(){
+  const specs=[
+    [byId('chk-actual').checked, 1, '#212121'],
+    [byId('chk-base').checked, 2, '#c07225'],
+    [byId('chk-hgb').checked, 3, '#107a78']
+  ];
+  const active=specs.filter(s=>s[0]).map(([,idx,color])=>[hold.map(d=>[Date.parse(d[0]),d[idx]]),color]);
+  chart('holdout',active);
+}
+['chk-actual','chk-base','chk-hgb'].forEach(id=>byId(id).onchange=updateHoldout);
+updateHoldout();
+</script>
+</html>
